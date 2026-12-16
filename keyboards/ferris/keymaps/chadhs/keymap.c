@@ -12,6 +12,37 @@ enum ferris_layers {
     _GAME_FUN,
 };
 
+#ifdef SWEEP_AUTO_GAMEPAD
+#    include "split_util.h"
+
+// Allow 2 s for the right Blok to detect USB and another 1.5 s for retries.
+#    define GAMEPAD_STARTUP_MS 3500
+
+// Wrap the actual exchange: QMK initially reports "connected" even when
+// every request has failed. Leave its normal retry and recovery logic intact.
+bool __real_transport_master(matrix_row_t master[], matrix_row_t slave[]);
+
+bool __wrap_transport_master(matrix_row_t master[], matrix_row_t slave[]) {
+    static enum { DETECTING, NORMAL_SPLIT, LEFT_GAMEPAD } mode = DETECTING;
+
+    if (mode == LEFT_GAMEPAD) {
+        return false; // Skip the serial timeout on all subsequent probes.
+    }
+
+    const bool connected = __real_transport_master(master, slave);
+    if (mode == DETECTING) {
+        if (connected || !is_keyboard_left()) {
+            mode = NORMAL_SPLIT;
+        } else if (!is_transport_connected() && timer_read32() >= GAMEPAD_STARTUP_MS) {
+            mode = LEFT_GAMEPAD;
+            combo_disable();
+            layer_move(_GAME);
+        }
+    }
+    return connected;
+}
+#endif
+
 enum custom_keycodes {
     VIM_CTLU = SAFE_RANGE,
     VIM_CTLD,

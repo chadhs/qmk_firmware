@@ -90,6 +90,25 @@ installed bootloader and existing flashing procedure. This is the intentional
 build-configuration difference from the archived source baseline; layouts,
 timings, combos, and lighting remain unchanged.
 
+## Sweep left-hand gamepad
+
+The regular `ferris/sweep:chadhs` Blok build handles both setups. With USB
+unplugged, disconnect the TRRS cable, then plug USB into the left half. Wait
+about four seconds before playing. The left half starts in Colemak and switches
+to the existing blue gaming layer if the right half never responds. Combos
+are disabled for solo play so keys such as Q and W can be held together.
+
+Gamepad mode stops all further split traffic until reboot. To return to the
+full keyboard, unplug USB, reconnect TRRS, then plug USB back in. No setting
+is saved to EEPROM. A successful exchange at startup keeps normal split
+operation, including recovery from later communication errors. USB on the
+right always uses normal split behavior.
+
+When updating QMK, verify the Blok keymap still wraps `transport_master`.
+The first failed retry at or after 3.5 seconds only selects gamepad mode
+if QMK already considers the link disconnected and no exchange has succeeded.
+This allows time for the right Blok's two-second USB detection window.
+
 ## Repeatable upstream update
 
 1. Start with a clean checkout. Archive existing `.hex`, `.uf2`, and `.bin` files
@@ -209,6 +228,9 @@ For each future update, complete these checks separately for Microdox and Sweep:
 
 - [ ] Every physical key and all five layers match the existing layout. Both
   halves work, with the expected handedness and USB connection behavior.
+- [ ] Boot the Sweep with only the left half. Check WASD, Ctrl, Space and
+  simultaneous Q+W and Z+C after the startup delay. Power off, reconnect
+  TRRS and verify Colemak and the usual gaming toggle on a cold start.
 - [ ] Home-row rolls, held shortcuts, thumb layer taps, quick-tap repeats, all
   18 combos, Caps Word continuation/timeout, gaming toggles, and Vim macros
   behave as before. Check quick repeated combos and simultaneous modifiers.
