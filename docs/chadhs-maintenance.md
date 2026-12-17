@@ -5,6 +5,9 @@ Preserve the behavior of `boardsource/microdox/v1:chadhs` and
 the software gate. Each physical keyboard must pass the hardware checklist
 before a release is marked validated.
 
+The [NuPhy Air60 V2 maintenance guide](nuphy-air60-v2.md) covers its separate
+stock firmware, VIA layout, wireless radio, and USB receiver.
+
 ## November 2026 reconciliation
 
 - Source baseline: `ed31fd69ec82c7578cb28bd5e0927772e31dfb6d`, the April 23 sync

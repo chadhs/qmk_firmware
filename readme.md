@@ -16,6 +16,7 @@ This is my personal fork of QMK to configure the keyboards I use.
 
 * [Microdox](/keyboards/boardsource/microdox/)
 * [Ferris Sweep](/keyboards/ferris/)
+* [NuPhy Air60 V2](docs/nuphy-air60-v2.md) (stock firmware, VIA backups, and dongle updates)
 
 ### Merging upstream changes
 
