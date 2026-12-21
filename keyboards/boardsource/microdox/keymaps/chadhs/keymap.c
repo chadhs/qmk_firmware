@@ -13,6 +13,37 @@ enum layers {
     _GAME_FUN,
 };
 
+#ifdef MICRODOX_AUTO_GAMEPAD
+#    include "split_util.h"
+
+// Match the Sweep's 3.5 s startup window to give the right half plenty of time to initialize and reply.
+#    define GAMEPAD_STARTUP_MS 3500
+
+// Wrap the actual exchange: QMK initially reports "connected" even when
+// every request has failed. Leave its normal retry and recovery logic intact.
+bool __real_transport_master(matrix_row_t master[], matrix_row_t slave[]);
+
+bool __wrap_transport_master(matrix_row_t master[], matrix_row_t slave[]) {
+    static enum { DETECTING, NORMAL_SPLIT, LEFT_GAMEPAD } mode = DETECTING;
+
+    if (mode == LEFT_GAMEPAD) {
+        return false; // Skip the serial timeout on all subsequent probes.
+    }
+
+    const bool connected = __real_transport_master(master, slave);
+    if (mode == DETECTING) {
+        if (connected || !is_keyboard_left()) {
+            mode = NORMAL_SPLIT;
+        } else if (!is_transport_connected() && timer_read32() >= GAMEPAD_STARTUP_MS) {
+            mode = LEFT_GAMEPAD;
+            combo_disable();
+            layer_move(_GAME);
+        }
+    }
+    return connected;
+}
+#endif
+
 enum custom_keycodes {
     VIM_CTLU = SAFE_RANGE,
     VIM_CTLD,
@@ -119,7 +150,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     | F1   | F2   | F3   | F4   | F5   |            | Prev | Next | Play | VolD | VolU |
     |      |      |      |      |      |            |      |      |      |      |      |
     |------+------+------+------+------|            |------+------+------+------+------|
-    | KVM4 | KVM3 | KVM2 | KVM1 | F6   |            | ←    | ↓    | ↑    | →    | ↓↓↓  |
+    | KVM4 | KVM3 | KVM2 | KVM1 | F6   |            | ←    | ↓    | ↑    | →    | RCTL |
     |      |      |      |      |      |            |      |      |      |      |      |
     |------+------+------+------+------|            |------+------+------+------+------|
     | F7   | F8   | F9   | F10  | F11  |            | ^    | VIDN | VIUP | RBG  | GAME |
@@ -131,7 +162,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                      '------'------'------'      '------'------'------'
 */
     KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,      KC_MPRV, KC_MNXT,  KC_MPLY,  KC_VOLD,  KC_VOLU,
-    TD_KVM4, TD_KVM3, TD_KVM2, TD_KVM1, KC_F6,      KC_LEFT, KC_DOWN,  KC_UP,    KC_RIGHT, _______,
+    TD_KVM4, TD_KVM3, TD_KVM2, TD_KVM1, KC_F6,      KC_LEFT, KC_DOWN,  KC_UP,    KC_RIGHT, KC_RCTL,
     KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,     KC_CIRC, VIM_CTLD, VIM_CTLU, UG_TOGG,  GAME_TOG,
                       XXXXXXX, _______, KC_ESC,       _______, _______,  XXXXXXX
 ),

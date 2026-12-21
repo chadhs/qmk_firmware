@@ -7,3 +7,8 @@ NKRO_ENABLE = no # usb nkey rollover
 CAPS_WORD_ENABLE = yes
 COMBO_ENABLE = yes
 VPATH += keyboards/gboards/ # enables combos.def support
+
+OPT_DEFS += -DMICRODOX_AUTO_GAMEPAD
+LDFLAGS += -Wl,--wrap=transport_master
+# LTO resolves split_util -> transport_master before ld --wrap runs; keep these units non-LTO.
+%/quantum/split_common/split_util.o %/quantum/split_common/transport.o %/quantum/keymap_introspection.o: NOLTO_CFLAGS += -fno-lto
