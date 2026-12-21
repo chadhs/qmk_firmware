@@ -11,4 +11,4 @@ VPATH += keyboards/gboards/ # enables combos.def support
 OPT_DEFS += -DMICRODOX_AUTO_GAMEPAD
 LDFLAGS += -Wl,--wrap=transport_master
 # LTO resolves split_util -> transport_master before ld --wrap runs; keep these units non-LTO.
-%/quantum/split_common/split_util.o %/quantum/split_common/transport.o %/keyboards/boardsource/microdox/keymaps/chadhs/keymap.o: NOLTO_CFLAGS += -fno-lto
+%/quantum/split_common/split_util.o %/quantum/split_common/transport.o %/quantum/keymap_introspection.o: NOLTO_CFLAGS += -fno-lto

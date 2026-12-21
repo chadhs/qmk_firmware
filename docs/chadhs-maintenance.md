@@ -105,10 +105,11 @@ is saved to EEPROM. A successful exchange at startup keeps normal split
 operation, including recovery from later communication errors. USB on the
 right always uses normal split behavior.
 
-When updating QMK, verify both keymaps still wrap `transport_master`.
-The first failed retry at or after 3.5 seconds only selects gamepad mode
-if QMK already considers the link disconnected and no exchange has succeeded.
-This allows time for the right half's two-second USB detection window.
+When updating QMK, verify both keymaps still wrap `transport_master` (including
+keeping the Microdox wrapper units non-LTO). The first failed retry at or after
+3.5 seconds only selects gamepad mode if QMK already considers the link
+disconnected and no exchange has succeeded. This allows time for the right half
+to initialize (including the Sweep Blok's two-second USB detection window).
 
 ## Repeatable upstream update
 

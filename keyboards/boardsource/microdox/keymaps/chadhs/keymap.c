@@ -16,7 +16,7 @@ enum layers {
 #ifdef MICRODOX_AUTO_GAMEPAD
 #    include "split_util.h"
 
-// Allow 2 s for the right half to detect USB and another 1.5 s for retries.
+// Match the Sweep's 3.5 s startup window to give the right half plenty of time to initialize and reply.
 #    define GAMEPAD_STARTUP_MS 3500
 
 // Wrap the actual exchange: QMK initially reports "connected" even when
