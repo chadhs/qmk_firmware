@@ -17,7 +17,7 @@ COMB(noIdle,         NO_IDLE,         KC_B, KC_J)
 //// function/nav layer
 COMB(altMute,        KC_MUTE,         KC_VOLD, KC_VOLU)
 //// gaming layer
-COMB(gameT,          KC_T,            KC_E, KC_R)
+COMB(gameT,          TD_CHAT,         KC_E, KC_R)
 COMB(gameG,          KC_G,            KC_D, KC_F)
 COMB(gameB,          KC_B,            KC_C, KC_V)
 COMB(gameTglOn,      GAME_TOG,        KC_X, KC_D)
