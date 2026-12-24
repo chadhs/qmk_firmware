@@ -55,12 +55,14 @@ enum {
     TD_KVM_2,
     TD_KVM_3,
     TD_KVM_4,
+    TD_CHAT_PASTE,
 };
 
 #define TD_KVM1 TD(TD_KVM_1)
 #define TD_KVM2 TD(TD_KVM_2)
 #define TD_KVM3 TD(TD_KVM_3)
 #define TD_KVM4 TD(TD_KVM_4)
+#define TD_CHAT TD(TD_CHAT_PASTE)
 
 /* thumb mods */
 #define NUM_BSPC LT(_NUM_SYM,KC_BSPC)
@@ -296,11 +298,38 @@ void dance_kvm_4 (tap_dance_state_t *state, void *user_data) {
     }
 }
 
+static void send_chat_paste(void) {
+    const uint8_t saved_mods = get_mods();
+    clear_mods();
+    clear_weak_mods();
+    clear_oneshot_mods();
+    send_keyboard_report();
+
+    tap_code(KC_ENT);
+    wait_ms(50);
+    tap_code16(C(KC_V));
+    wait_ms(50);
+    tap_code(KC_ENT);
+
+    set_mods(saved_mods);
+    send_keyboard_report();
+}
+
+void dance_chat_paste(tap_dance_state_t *state, void *user_data) {
+    if (state->count == 1) {
+        tap_code(KC_T);
+    } else if (state->count >= 2) {
+        send_chat_paste();
+    }
+    reset_tap_dance(state);
+}
+
 tap_dance_action_t tap_dance_actions[] = {
-    [TD_KVM_1] = ACTION_TAP_DANCE_FN(dance_kvm_1),
-    [TD_KVM_2] = ACTION_TAP_DANCE_FN(dance_kvm_2),
-    [TD_KVM_3] = ACTION_TAP_DANCE_FN(dance_kvm_3),
-    [TD_KVM_4] = ACTION_TAP_DANCE_FN(dance_kvm_4),
+    [TD_KVM_1]      = ACTION_TAP_DANCE_FN(dance_kvm_1),
+    [TD_KVM_2]      = ACTION_TAP_DANCE_FN(dance_kvm_2),
+    [TD_KVM_3]      = ACTION_TAP_DANCE_FN(dance_kvm_3),
+    [TD_KVM_4]      = ACTION_TAP_DANCE_FN(dance_kvm_4),
+    [TD_CHAT_PASTE] = ACTION_TAP_DANCE_FN(dance_chat_paste),
 };
 
 /* per key configuration */
